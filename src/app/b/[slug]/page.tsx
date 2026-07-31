@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { CalendarCheck2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { ContactButtons } from "@/components/contact-buttons";
+import { BOOKING_HORIZON_DAYS } from "@/lib/business-hours";
 import { BookingForm } from "./booking-form";
 
 export default async function PublicBookingPage({
@@ -41,7 +42,7 @@ export default async function PublicBookingPage({
 
   const windowStart = new Date();
   const windowEnd = new Date();
-  windowEnd.setDate(windowEnd.getDate() + 45);
+  windowEnd.setDate(windowEnd.getDate() + BOOKING_HORIZON_DAYS);
 
   const { data: bookingSlots } = await supabase.rpc("get_booking_slots", {
     p_business_id: business.id,

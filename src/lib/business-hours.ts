@@ -1,3 +1,6 @@
+/** How far into the future customers can book. */
+export const BOOKING_HORIZON_DAYS = 180;
+
 export const WEEKDAY_LABELS = [
   "Domenica",
   "Lunedì",

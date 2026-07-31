@@ -11,12 +11,14 @@ import {
   Users,
 } from "lucide-react";
 import {
-  getOpenDays,
   getSlotsForDay,
+  isWeekdayOpen,
   type ExistingBooking,
 } from "@/lib/availability";
 import { formatPrice } from "@/lib/utils";
 import { ContactButtons } from "@/components/contact-buttons";
+import { CalendarPicker } from "@/components/calendar-picker";
+import { BOOKING_HORIZON_DAYS } from "@/lib/business-hours";
 import { createBooking, type BookingState } from "./actions";
 import type {
   Business,
@@ -121,7 +123,17 @@ export function BookingForm({
   const DAY_STEP = needsStaffSelection ? 3 : 2;
   const TIME_STEP = needsStaffSelection ? 4 : 3;
 
-  const openDays = useMemo(() => getOpenDays(hours, 14), [hours]);
+  const today = useMemo(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }, []);
+  const maxBookableDate = useMemo(() => {
+    const d = new Date(today);
+    d.setDate(d.getDate() + BOOKING_HORIZON_DAYS);
+    return d;
+  }, [today]);
+  const isDayAvailable = (day: Date) => isWeekdayOpen(hours, day.getDay());
 
   const relevantBookings: ExistingBooking[] = useMemo(() => {
     if (!needsStaffSelection) return existingBookings;
@@ -350,32 +362,18 @@ export function BookingForm({
               <CalendarDays className="h-4 w-4 text-accent-400" />
               Giorno
             </h2>
-            <div className="relative mt-3">
-              <div className="flex gap-2 overflow-x-auto pb-1">
-                {openDays.map((day) => {
-                  const isSelected =
-                    selectedDay?.toDateString() === day.toDateString();
-                  return (
-                    <button
-                      key={day.toISOString()}
-                      type="button"
-                      onClick={() => {
-                        setSelectedDay(day);
-                        setSelectedSlot(null);
-                        setManualStep(null);
-                      }}
-                      className={`shrink-0 rounded-xl border px-3 py-2 text-xs transition ${
-                        isSelected
-                          ? "border-accent-400 bg-accent-500/10 text-white"
-                          : "card text-neutral-300 hover:border-white/25"
-                      }`}
-                    >
-                      {dayFormatter.format(day)}
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-neutral-950 to-transparent sm:hidden" />
+            <div className="mt-3">
+              <CalendarPicker
+                selectedDay={selectedDay}
+                onSelect={(day) => {
+                  setSelectedDay(day);
+                  setSelectedSlot(null);
+                  setManualStep(null);
+                }}
+                isDayAvailable={isDayAvailable}
+                minDate={today}
+                maxDate={maxBookableDate}
+              />
             </div>
           </section>
         ) : (

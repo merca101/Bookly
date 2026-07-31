@@ -9,21 +9,9 @@ function rangesForWeekday(
   return hours.filter((h) => h.weekday === weekday);
 }
 
-/** Returns the next `count` calendar days (including today) that have at least one open time range. */
-export function getOpenDays(hours: BusinessHours[], count: number): Date[] {
-  const days: Date[] = [];
-  const cursor = new Date();
-  cursor.setHours(0, 0, 0, 0);
-
-  // Scan a generous window so closed weekdays don't starve the result.
-  for (let i = 0; days.length < count && i < count * 3; i++) {
-    const day = new Date(cursor);
-    day.setDate(cursor.getDate() + i);
-    if (rangesForWeekday(hours, day.getDay()).length > 0) {
-      days.push(day);
-    }
-  }
-  return days;
+/** Whether a given weekday (0-6) has at least one open time range. */
+export function isWeekdayOpen(hours: BusinessHours[], weekday: number): boolean {
+  return rangesForWeekday(hours, weekday).length > 0;
 }
 
 /** Returns available start times (as Date) for a given day and service duration, across all of that day's time ranges. */

@@ -101,8 +101,11 @@ export function BookingForm({
 
   const needsStaffSelection = staffList.length > 0;
 
+  // Only auto-select when there's a single service — otherwise the picker
+  // would immediately collapse into a summary before the customer ever saw
+  // the other options.
   const [selectedService, setSelectedService] = useState<Service | null>(
-    services[0] ?? null
+    services.length === 1 ? services[0] : null
   );
   const [selectedStaff, setSelectedStaff] = useState<Staff | null>(null);
   const [selectedDay, setSelectedDay] = useState<Date | null>(null);

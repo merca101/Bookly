@@ -32,7 +32,7 @@ export default async function ServicesPage() {
           name="name"
           placeholder="Nome servizio"
           required
-          className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none transition focus:border-accent-400"
+          className="min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none transition focus:border-accent-400"
         />
         <input
           name="durationMinutes"
@@ -41,7 +41,7 @@ export default async function ServicesPage() {
           step={5}
           placeholder="Durata (min)"
           required
-          className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none transition focus:border-accent-400"
+          className="min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none transition focus:border-accent-400"
         />
         <input
           name="price"
@@ -50,11 +50,11 @@ export default async function ServicesPage() {
           step={0.5}
           placeholder="Prezzo (€)"
           required
-          className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none transition focus:border-accent-400"
+          className="min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none transition focus:border-accent-400"
         />
         <button
           type="submit"
-          className="btn-primary flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium text-white"
+          className="btn-primary flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium text-white"
         >
           <Plus className="h-4 w-4" />
           Aggiungi

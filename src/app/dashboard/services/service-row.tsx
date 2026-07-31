@@ -30,7 +30,7 @@ export function ServiceRow({
           name="name"
           defaultValue={service.name}
           required
-          className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none transition focus:border-accent-400"
+          className="min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none transition focus:border-accent-400"
         />
         <input
           name="durationMinutes"
@@ -39,7 +39,7 @@ export function ServiceRow({
           step={5}
           defaultValue={service.duration_minutes}
           required
-          className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none transition focus:border-accent-400"
+          className="min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none transition focus:border-accent-400"
         />
         <input
           name="price"
@@ -48,18 +48,18 @@ export function ServiceRow({
           step={0.5}
           defaultValue={service.price_cents / 100}
           required
-          className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none transition focus:border-accent-400"
+          className="min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none transition focus:border-accent-400"
         />
         <button
           type="submit"
-          className="btn-primary rounded-lg px-3 py-2 text-sm font-medium text-white"
+          className="btn-primary shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-white"
         >
           Salva
         </button>
         <button
           type="button"
           onClick={() => setEditing(false)}
-          className="rounded-lg px-3 py-2 text-sm text-neutral-400 hover:text-white"
+          className="shrink-0 rounded-lg px-3 py-2 text-sm text-neutral-400 hover:text-white"
         >
           Annulla
         </button>

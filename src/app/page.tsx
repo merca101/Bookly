@@ -190,7 +190,17 @@ export default function Home() {
       <footer className="border-t border-white/10 px-6 py-8">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-xs text-neutral-500 sm:flex-row">
           <Logo />
-          <p>Bookly — progetto demo</p>
+          <p>
+            Progetto demo, realizzato da{" "}
+            <a
+              href="https://merca-dev.netlify.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-neutral-300 underline underline-offset-4 transition hover:text-white"
+            >
+              Merca
+            </a>
+          </p>
         </div>
       </footer>
     </main>

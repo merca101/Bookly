@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Logo } from "@/components/logo";
+import { ShareButton } from "@/components/share-button";
 import { logout } from "./actions";
 import { NavLink } from "./nav-link";
 
@@ -101,15 +102,23 @@ export default async function DashboardLayout({
             ))}
           </nav>
 
-          <div className="mt-auto hidden flex-col gap-2 pt-8 lg:flex">
-            <Link
-              href={`/b/${business.slug}`}
-              target="_blank"
-              className="card flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-center text-sm text-neutral-300 transition hover:border-white/20 hover:text-white"
-            >
-              Pagina pubblica
-              <ExternalLink className="h-3.5 w-3.5" />
-            </Link>
+          <div className="mt-6 flex flex-col gap-2 lg:mt-auto lg:pt-8">
+            <div className="flex gap-2">
+              <Link
+                href={`/b/${business.slug}`}
+                target="_blank"
+                className="card flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-center text-sm text-neutral-300 transition hover:border-white/20 hover:text-white"
+              >
+                Pagina pubblica
+                <ExternalLink className="h-3.5 w-3.5" />
+              </Link>
+              <ShareButton
+                path={`/b/${business.slug}`}
+                title={business.name}
+                text={`Prenota online da ${business.name}`}
+                className="flex-1"
+              />
+            </div>
             <form action={logout}>
               <button className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-neutral-500 transition hover:text-white">
                 <LogOut className="h-4 w-4" />

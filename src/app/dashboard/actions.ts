@@ -10,6 +10,38 @@ export async function logout() {
   redirect("/login");
 }
 
+type HoursPayloadEntry = {
+  weekday: number;
+  open_hour: number;
+  close_hour: number;
+};
+
+function parseHoursPayload(raw: string): HoursPayloadEntry[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(parsed)) return [];
+
+  return parsed.filter(
+    (entry): entry is HoursPayloadEntry =>
+      typeof entry === "object" &&
+      entry !== null &&
+      Number.isInteger(entry.weekday) &&
+      entry.weekday >= 0 &&
+      entry.weekday <= 6 &&
+      Number.isInteger(entry.open_hour) &&
+      Number.isInteger(entry.close_hour) &&
+      entry.open_hour >= 0 &&
+      entry.open_hour < 24 &&
+      entry.close_hour > 0 &&
+      entry.close_hour <= 24 &&
+      entry.open_hour < entry.close_hour
+  );
+}
+
 export async function updateBusinessSettings(formData: FormData) {
   const supabase = await createClient();
   const {
@@ -21,40 +53,30 @@ export async function updateBusinessSettings(formData: FormData) {
   const phone = String(formData.get("phone") || "").trim();
   const slotMinutes = Number(formData.get("slotMinutes"));
 
-  if (!name || slotMinutes <= 0) {
+  if (!name || !phone || slotMinutes <= 0) {
     return;
   }
 
   await supabase
     .from("businesses")
-    .update({ name, phone: phone || null, slot_minutes: slotMinutes })
+    .update({ name, phone, slot_minutes: slotMinutes })
     .eq("id", user.id);
 
-  const hoursUpdates = Array.from({ length: 7 }, (_, weekday) => {
-    const isClosed = formData.get(`closed_${weekday}`) === "on";
-    const openHour = Number(formData.get(`open_${weekday}`));
-    const closeHour = Number(formData.get(`close_${weekday}`));
-    return { weekday, isClosed, openHour, closeHour };
-  }).filter(
-    ({ openHour, closeHour }) =>
-      Number.isFinite(openHour) &&
-      Number.isFinite(closeHour) &&
-      openHour < closeHour
-  );
+  const ranges = parseHoursPayload(String(formData.get("hoursJson") || ""));
 
-  await Promise.all(
-    hoursUpdates.map(({ weekday, isClosed, openHour, closeHour }) =>
-      supabase
-        .from("business_hours")
-        .update({
-          is_closed: isClosed,
-          open_hour: openHour,
-          close_hour: closeHour,
-        })
-        .eq("business_id", user.id)
-        .eq("weekday", weekday)
-    )
-  );
+  // Business hours have no natural unique key to upsert against once split
+  // ranges are allowed, so replace the whole set for this business.
+  await supabase.from("business_hours").delete().eq("business_id", user.id);
+  if (ranges.length > 0) {
+    await supabase.from("business_hours").insert(
+      ranges.map((r) => ({
+        business_id: user.id,
+        weekday: r.weekday,
+        open_hour: r.open_hour,
+        close_hour: r.close_hour,
+      }))
+    );
+  }
 
   revalidatePath("/dashboard/settings");
 }

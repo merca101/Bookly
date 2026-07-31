@@ -5,6 +5,7 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock3,
+  Pencil,
   Tag,
   User,
   Users,
@@ -37,6 +38,49 @@ const timeFormatter = new Intl.DateTimeFormat("it-IT", {
   minute: "2-digit",
 });
 
+function StepSummary({
+  icon: Icon,
+  label,
+  value,
+  detail,
+  onEdit,
+}: {
+  icon: typeof Tag;
+  label: string;
+  value: string;
+  detail?: string;
+  onEdit: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onEdit}
+      className="card flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm transition hover:border-white/25"
+    >
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-500/10">
+          <Icon className="h-4 w-4 text-accent-300" strokeWidth={2} />
+        </div>
+        <div className="min-w-0">
+          <p className="text-xs text-neutral-500">{label}</p>
+          <p className="truncate font-medium text-white">
+            {value}
+            {detail && (
+              <span className="ml-1 font-normal text-neutral-400">
+                · {detail}
+              </span>
+            )}
+          </p>
+        </div>
+      </div>
+      <span className="flex shrink-0 items-center gap-1 text-xs text-neutral-400">
+        <Pencil className="h-3.5 w-3.5" />
+        Modifica
+      </span>
+    </button>
+  );
+}
+
 export function BookingForm({
   business,
   hours,
@@ -63,10 +107,16 @@ export function BookingForm({
   const [selectedStaff, setSelectedStaff] = useState<Staff | null>(null);
   const [selectedDay, setSelectedDay] = useState<Date | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<Date | null>(null);
+  const [manualStep, setManualStep] = useState<number | null>(null);
 
   const steps = needsStaffSelection
     ? ["Servizio", "Operatore", "Giorno", "Orario", "I tuoi dati"]
     : ["Servizio", "Giorno", "Orario", "I tuoi dati"];
+
+  const SERVICE_STEP = 1;
+  const STAFF_STEP = needsStaffSelection ? 2 : null;
+  const DAY_STEP = needsStaffSelection ? 3 : 2;
+  const TIME_STEP = needsStaffSelection ? 4 : 3;
 
   const openDays = useMemo(() => getOpenDays(hours, 14), [hours]);
 
@@ -105,7 +155,8 @@ export function BookingForm({
     (needsStaffSelection && selectedStaff ? 1 : 0) +
     (selectedDay ? 1 : 0) +
     (selectedSlot ? 1 : 0);
-  const currentStep = Math.min(completedCount + 1, steps.length);
+  const autoStep = Math.min(completedCount + 1, steps.length);
+  const currentStep = manualStep ?? autoStep;
 
   if (state.status === "success") {
     return (
@@ -140,7 +191,7 @@ export function BookingForm({
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       <ol className="flex items-center gap-2">
         {steps.map((label, i) => {
           const step = i + 1;
@@ -174,162 +225,220 @@ export function BookingForm({
         })}
       </ol>
 
-      <section>
-        <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-300">
-          <Tag className="h-4 w-4 text-accent-400" />
-          Servizio
-        </h2>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          {services.map((service) => {
-            const isSelected = selectedService?.id === service.id;
-            return (
-              <button
-                key={service.id}
-                type="button"
-                onClick={() => {
-                  setSelectedService(service);
-                  setSelectedDay(null);
-                  setSelectedSlot(null);
-                }}
-                className={`rounded-xl border px-4 py-3 text-left text-sm transition ${
-                  isSelected
-                    ? "border-accent-400 bg-accent-500/10"
-                    : "card hover:border-white/25"
-                }`}
-              >
-                <p className="font-medium text-white">{service.name}</p>
-                <p className="text-neutral-400">
-                  {service.duration_minutes} min ·{" "}
-                  {formatPrice(service.price_cents)}
-                </p>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {selectedService && needsStaffSelection && (
-        <section>
+      {/* Servizio */}
+      {currentStep === SERVICE_STEP ? (
+        <section className="pt-2">
           <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-300">
-            <Users className="h-4 w-4 text-accent-400" />
-            Operatore
+            <Tag className="h-4 w-4 text-accent-400" />
+            Servizio
           </h2>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            {staffList.map((person) => {
-              const isSelected = selectedStaff?.id === person.id;
+            {services.map((service) => {
+              const isSelected = selectedService?.id === service.id;
               return (
                 <button
-                  key={person.id}
+                  key={service.id}
                   type="button"
                   onClick={() => {
-                    setSelectedStaff(person);
+                    setSelectedService(service);
                     setSelectedDay(null);
                     setSelectedSlot(null);
+                    setManualStep(null);
                   }}
-                  className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-left text-sm transition ${
+                  className={`rounded-xl border px-4 py-3 text-left text-sm transition ${
                     isSelected
                       ? "border-accent-400 bg-accent-500/10"
                       : "card hover:border-white/25"
                   }`}
                 >
-                  {person.avatar_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={person.avatar_url}
-                      alt={person.name}
-                      className="h-9 w-9 shrink-0 rounded-full object-cover"
-                    />
-                  ) : (
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-500/10 text-xs font-medium text-accent-300">
-                      {person.name.charAt(0).toUpperCase()}
-                    </span>
-                  )}
-                  <span>
-                    <span className="block font-medium text-white">
-                      {person.name}
-                    </span>
-                    {person.bio && (
-                      <span className="mt-0.5 block text-xs text-neutral-400">
-                        {person.bio}
-                      </span>
-                    )}
-                  </span>
+                  <p className="font-medium text-white">{service.name}</p>
+                  <p className="text-neutral-400">
+                    {service.duration_minutes} min ·{" "}
+                    {formatPrice(service.price_cents)}
+                  </p>
                 </button>
               );
             })}
           </div>
         </section>
+      ) : (
+        selectedService && (
+          <StepSummary
+            icon={Tag}
+            label="Servizio"
+            value={selectedService.name}
+            detail={`${selectedService.duration_minutes} min · ${formatPrice(selectedService.price_cents)}`}
+            onEdit={() => setManualStep(SERVICE_STEP)}
+          />
+        )
       )}
 
-      {readyForDay && (
-        <section>
-          <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-300">
-            <CalendarDays className="h-4 w-4 text-accent-400" />
-            Giorno
-          </h2>
-          <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-            {openDays.map((day) => {
-              const isSelected =
-                selectedDay?.toDateString() === day.toDateString();
-              return (
-                <button
-                  key={day.toISOString()}
-                  type="button"
-                  onClick={() => {
-                    setSelectedDay(day);
-                    setSelectedSlot(null);
-                  }}
-                  className={`shrink-0 rounded-xl border px-3 py-2 text-xs transition ${
-                    isSelected
-                      ? "border-accent-400 bg-accent-500/10 text-white"
-                      : "card text-neutral-300 hover:border-white/25"
-                  }`}
-                >
-                  {dayFormatter.format(day)}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {readyForDay && selectedDay && (
-        <section>
-          <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-300">
-            <Clock3 className="h-4 w-4 text-accent-400" />
-            Orario
-          </h2>
-          {slots.length === 0 ? (
-            <p className="mt-3 text-sm text-neutral-500">
-              Nessun orario disponibile per questo giorno.
-            </p>
-          ) : (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {slots.map((slot) => {
-                const isSelected =
-                  selectedSlot?.getTime() === slot.getTime();
+      {/* Operatore */}
+      {needsStaffSelection && selectedService && (
+        currentStep === STAFF_STEP ? (
+          <section className="pt-2">
+            <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-300">
+              <Users className="h-4 w-4 text-accent-400" />
+              Operatore
+            </h2>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {staffList.map((person) => {
+                const isSelected = selectedStaff?.id === person.id;
                 return (
                   <button
-                    key={slot.toISOString()}
+                    key={person.id}
                     type="button"
-                    onClick={() => setSelectedSlot(slot)}
-                    className={`rounded-lg border px-3 py-1.5 text-sm transition ${
+                    onClick={() => {
+                      setSelectedStaff(person);
+                      setSelectedDay(null);
+                      setSelectedSlot(null);
+                      setManualStep(null);
+                    }}
+                    className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-left text-sm transition ${
                       isSelected
-                        ? "btn-primary border-transparent text-white"
-                        : "card text-neutral-300 hover:border-white/25"
+                        ? "border-accent-400 bg-accent-500/10"
+                        : "card hover:border-white/25"
                     }`}
                   >
-                    {timeFormatter.format(slot)}
+                    {person.avatar_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={person.avatar_url}
+                        alt={person.name}
+                        className="h-9 w-9 shrink-0 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-500/10 text-xs font-medium text-accent-300">
+                        {person.name.charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                    <span>
+                      <span className="block font-medium text-white">
+                        {person.name}
+                      </span>
+                      {person.bio && (
+                        <span className="mt-0.5 block text-xs text-neutral-400">
+                          {person.bio}
+                        </span>
+                      )}
+                    </span>
                   </button>
                 );
               })}
             </div>
-          )}
-        </section>
+          </section>
+        ) : (
+          selectedStaff && (
+            <StepSummary
+              icon={Users}
+              label="Operatore"
+              value={selectedStaff.name}
+              onEdit={() => setManualStep(STAFF_STEP)}
+            />
+          )
+        )
+      )}
+
+      {/* Giorno */}
+      {readyForDay && (
+        currentStep === DAY_STEP ? (
+          <section className="pt-2">
+            <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-300">
+              <CalendarDays className="h-4 w-4 text-accent-400" />
+              Giorno
+            </h2>
+            <div className="relative mt-3">
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {openDays.map((day) => {
+                  const isSelected =
+                    selectedDay?.toDateString() === day.toDateString();
+                  return (
+                    <button
+                      key={day.toISOString()}
+                      type="button"
+                      onClick={() => {
+                        setSelectedDay(day);
+                        setSelectedSlot(null);
+                        setManualStep(null);
+                      }}
+                      className={`shrink-0 rounded-xl border px-3 py-2 text-xs transition ${
+                        isSelected
+                          ? "border-accent-400 bg-accent-500/10 text-white"
+                          : "card text-neutral-300 hover:border-white/25"
+                      }`}
+                    >
+                      {dayFormatter.format(day)}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-neutral-950 to-transparent sm:hidden" />
+            </div>
+          </section>
+        ) : (
+          selectedDay && (
+            <StepSummary
+              icon={CalendarDays}
+              label="Giorno"
+              value={dayFormatter.format(selectedDay)}
+              onEdit={() => setManualStep(DAY_STEP)}
+            />
+          )
+        )
+      )}
+
+      {/* Orario */}
+      {readyForDay && selectedDay && (
+        currentStep === TIME_STEP ? (
+          <section className="pt-2">
+            <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-300">
+              <Clock3 className="h-4 w-4 text-accent-400" />
+              Orario
+            </h2>
+            {slots.length === 0 ? (
+              <p className="mt-3 text-sm text-neutral-500">
+                Nessun orario disponibile per questo giorno.
+              </p>
+            ) : (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {slots.map((slot) => {
+                  const isSelected =
+                    selectedSlot?.getTime() === slot.getTime();
+                  return (
+                    <button
+                      key={slot.toISOString()}
+                      type="button"
+                      onClick={() => {
+                        setSelectedSlot(slot);
+                        setManualStep(null);
+                      }}
+                      className={`rounded-lg border px-3 py-1.5 text-sm transition ${
+                        isSelected
+                          ? "btn-primary border-transparent text-white"
+                          : "card text-neutral-300 hover:border-white/25"
+                      }`}
+                    >
+                      {timeFormatter.format(slot)}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        ) : (
+          selectedSlot && (
+            <StepSummary
+              icon={Clock3}
+              label="Orario"
+              value={timeFormatter.format(selectedSlot)}
+              onEdit={() => setManualStep(TIME_STEP)}
+            />
+          )
+        )
       )}
 
       {readyForDay && selectedDay && selectedSlot && selectedService && (
-        <section>
+        <section className="pt-2">
           <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-300">
             <User className="h-4 w-4 text-accent-400" />
             I tuoi dati
@@ -371,7 +480,8 @@ export function BookingForm({
             <input
               name="customerPhone"
               type="tel"
-              placeholder="Telefono (opzionale)"
+              placeholder="Telefono"
+              required
               className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none transition focus:border-accent-400"
             />
 

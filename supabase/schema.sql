@@ -11,15 +11,16 @@ create table if not exists public.businesses (
   created_at timestamptz not null default now()
 );
 
--- 2. Opening hours, one row per weekday (0 = Sunday ... 6 = Saturday).
+-- 2. Opening hours: zero or more time ranges per weekday (0 = Sunday ... 6 =
+-- Saturday). A weekday with no rows is closed. Multiple rows for the same
+-- weekday represent split hours (e.g. 9-13 and 15-20 for a lunch break).
 create table if not exists public.business_hours (
   id uuid primary key default gen_random_uuid(),
   business_id uuid not null references public.businesses (id) on delete cascade,
   weekday smallint not null check (weekday between 0 and 6),
-  is_closed boolean not null default false,
-  open_hour smallint not null default 9 check (open_hour >= 0 and open_hour < 24),
-  close_hour smallint not null default 18 check (close_hour > 0 and close_hour <= 24),
-  unique (business_id, weekday)
+  open_hour smallint not null check (open_hour >= 0 and open_hour < 24),
+  close_hour smallint not null check (close_hour > 0 and close_hour <= 24),
+  check (open_hour < close_hour)
 );
 
 -- 3. Staff members (optional). A business with zero rows here behaves as a

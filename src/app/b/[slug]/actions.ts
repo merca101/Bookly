@@ -30,7 +30,14 @@ export async function createBooking(
   const customerEmail = String(formData.get("customerEmail") || "").trim();
   const customerPhone = String(formData.get("customerPhone") || "").trim();
 
-  if (!slug || !serviceId || !startsAt || !customerName || !customerEmail) {
+  if (
+    !slug ||
+    !serviceId ||
+    !startsAt ||
+    !customerName ||
+    !customerEmail ||
+    !customerPhone
+  ) {
     return { status: "error", message: "Compila tutti i campi obbligatori." };
   }
 
@@ -91,24 +98,29 @@ export async function createBooking(
     }
   }
 
-  const { data: dayHours } = await supabase
+  const { data: dayRanges } = await supabase
     .from("business_hours")
-    .select("is_closed, open_hour, close_hour")
+    .select("open_hour, close_hour")
     .eq("business_id", business.id)
-    .eq("weekday", start.getDay())
-    .maybeSingle();
+    .eq("weekday", start.getDay());
 
-  if (!dayHours || dayHours.is_closed) {
+  if (!dayRanges || dayRanges.length === 0) {
     return { status: "error", message: "L'attività è chiusa in quel giorno." };
-  }
-  if (
-    start.getHours() < dayHours.open_hour ||
-    start.getHours() >= dayHours.close_hour
-  ) {
-    return { status: "error", message: "Orario fuori dagli orari di apertura." };
   }
 
   const end = new Date(start.getTime() + service.duration_minutes * 60_000);
+
+  const fitsInARange = dayRanges.some((range) => {
+    const rangeStart = new Date(start);
+    rangeStart.setHours(range.open_hour, 0, 0, 0);
+    const rangeEnd = new Date(start);
+    rangeEnd.setHours(range.close_hour, 0, 0, 0);
+    return start >= rangeStart && end <= rangeEnd;
+  });
+
+  if (!fitsInARange) {
+    return { status: "error", message: "Orario fuori dagli orari di apertura." };
+  }
 
   // Re-check for overlapping bookings server-side to prevent double-booking races.
   const { data: overlapping } = await supabase.rpc("get_booking_slots", {
@@ -131,7 +143,7 @@ export async function createBooking(
     staff_id: staffId,
     customer_name: customerName,
     customer_email: customerEmail,
-    customer_phone: customerPhone || null,
+    customer_phone: customerPhone,
     starts_at: start.toISOString(),
     ends_at: end.toISOString(),
   });

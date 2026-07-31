@@ -30,7 +30,6 @@ export type Database = {
           id: string;
           business_id: string;
           weekday: number;
-          is_closed: boolean;
           open_hour: number;
           close_hour: number;
         };
@@ -38,12 +37,10 @@ export type Database = {
           id?: string;
           business_id: string;
           weekday: number;
-          is_closed?: boolean;
-          open_hour?: number;
-          close_hour?: number;
+          open_hour: number;
+          close_hour: number;
         };
         Update: Partial<{
-          is_closed: boolean;
           open_hour: number;
           close_hour: number;
         }>;

@@ -6,6 +6,7 @@ create table if not exists public.businesses (
   id uuid primary key references auth.users (id) on delete cascade,
   slug text unique not null,
   name text not null,
+  phone text,
   slot_minutes smallint not null default 30 check (slot_minutes > 0),
   created_at timestamptz not null default now()
 );

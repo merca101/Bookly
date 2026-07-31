@@ -29,3 +29,12 @@ export function formatDate(iso: string): string {
     month: "short",
   });
 }
+
+/** wa.me links need digits only (no "+", spaces, or dashes). */
+export function whatsAppLink(phone: string): string {
+  return `https://wa.me/${phone.replace(/[^0-9]/g, "")}`;
+}
+
+export function telLink(phone: string): string {
+  return `tel:${phone.replace(/[^0-9+]/g, "")}`;
+}

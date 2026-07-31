@@ -15,6 +15,7 @@ import {
   type ExistingBooking,
 } from "@/lib/availability";
 import { formatPrice } from "@/lib/utils";
+import { ContactButtons } from "@/components/contact-buttons";
 import { createBooking, type BookingState } from "./actions";
 import type {
   Business,
@@ -116,6 +117,14 @@ export function BookingForm({
           Prenotazione confermata
         </p>
         <p className="mt-2 text-sm text-neutral-400">A presto!</p>
+        {business.phone && (
+          <>
+            <p className="mt-6 text-xs text-neutral-500">
+              Devi modificare o annullare? Contatta l&apos;attività:
+            </p>
+            <ContactButtons phone={business.phone} className="mt-2 justify-center" />
+          </>
+        )}
       </div>
     );
   }

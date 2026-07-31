@@ -6,6 +6,7 @@ export type Database = {
           id: string;
           slug: string;
           name: string;
+          phone: string | null;
           slot_minutes: number;
           created_at: string;
         };
@@ -13,11 +14,13 @@ export type Database = {
           id: string;
           slug: string;
           name: string;
+          phone?: string | null;
           slot_minutes?: number;
         };
         Update: Partial<{
           slug: string;
           name: string;
+          phone: string | null;
           slot_minutes: number;
         }>;
         Relationships: [];

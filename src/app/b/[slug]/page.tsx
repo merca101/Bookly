@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { CalendarCheck2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { ContactButtons } from "@/components/contact-buttons";
 import { BookingForm } from "./booking-form";
 
 export default async function PublicBookingPage({
@@ -64,6 +65,10 @@ export default async function PublicBookingPage({
             </h1>
           </div>
         </div>
+
+        {business.phone && (
+          <ContactButtons phone={business.phone} className="mt-4" />
+        )}
 
         <div className="mt-8">
           <BookingForm

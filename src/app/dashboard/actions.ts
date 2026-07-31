@@ -18,6 +18,7 @@ export async function updateBusinessSettings(formData: FormData) {
   if (!user) redirect("/login");
 
   const name = String(formData.get("name") || "").trim();
+  const phone = String(formData.get("phone") || "").trim();
   const slotMinutes = Number(formData.get("slotMinutes"));
 
   if (!name || slotMinutes <= 0) {
@@ -26,7 +27,7 @@ export async function updateBusinessSettings(formData: FormData) {
 
   await supabase
     .from("businesses")
-    .update({ name, slot_minutes: slotMinutes })
+    .update({ name, phone: phone || null, slot_minutes: slotMinutes })
     .eq("id", user.id);
 
   const hoursUpdates = Array.from({ length: 7 }, (_, weekday) => {

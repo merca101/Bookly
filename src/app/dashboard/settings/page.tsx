@@ -51,6 +51,23 @@ export default async function SettingsPage() {
 
         <div>
           <label className="block text-sm text-neutral-300">
+            Telefono / WhatsApp
+          </label>
+          <input
+            name="phone"
+            type="tel"
+            placeholder="Es. +39 333 1234567"
+            defaultValue={business.phone ?? ""}
+            className="mt-1 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none transition focus:border-accent-400"
+          />
+          <p className="mt-1 text-xs text-neutral-500">
+            Mostrato sulla pagina pubblica così i clienti possono chiamarti o
+            scriverti su WhatsApp. Lascia vuoto per non mostrarlo.
+          </p>
+        </div>
+
+        <div>
+          <label className="block text-sm text-neutral-300">
             Durata slot (minuti)
           </label>
           <input
